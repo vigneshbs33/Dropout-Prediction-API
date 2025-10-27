@@ -1,0 +1,79 @@
+
+{
+  "risk_thresholds": {
+    "LOW": [0, 25],
+    "MEDIUM": [25, 50],
+    "HIGH": [50, 75],
+    "CRITICAL": [75, 100]
+  },
+  "feature_thresholds": {
+    "attendance_rate": 75,
+    "cgpa": 5.0,
+    "past_failures": 2,
+    "study_hours_per_week": 10,
+    "assignments_submitted": 80,
+    "family_income": 50000,
+    "engagement_score": 60,
+    "academic_struggle_score": 50
+  },
+  "intervention_rules": {
+    "LOW": [
+      {
+        "type": "monitoring",
+        "priority": "low",
+        "action": "Continue regular monitoring and provide positive reinforcement"
+      }
+    ],
+    "MEDIUM": [
+      {
+        "type": "academic_support",
+        "priority": "medium",
+        "action": "Provide tutoring resources and study materials"
+      },
+      {
+        "type": "counseling",
+        "priority": "medium",
+        "action": "Schedule bi-weekly check-in meetings"
+      }
+    ],
+    "HIGH": [
+      {
+        "type": "intensive_tutoring",
+        "priority": "high",
+        "action": "Assign dedicated tutor for struggling subjects"
+      },
+      {
+        "type": "academic_counseling",
+        "priority": "high",
+        "action": "Weekly counseling sessions with academic advisor"
+      },
+      {
+        "type": "parent_meeting",
+        "priority": "high",
+        "action": "Schedule parent-teacher conference immediately"
+      }
+    ],
+    "CRITICAL": [
+      {
+        "type": "emergency_intervention",
+        "priority": "critical",
+        "action": "Immediate intervention plan required"
+      },
+      {
+        "type": "academic_probation",
+        "priority": "critical",
+        "action": "Place on structured academic support program"
+      },
+      {
+        "type": "intensive_counseling",
+        "priority": "critical",
+        "action": "Daily counseling and monitoring sessions"
+      }
+    ]
+  },
+  "model_settings": {
+    "default_model": "best",
+    "confidence_threshold": 0.7,
+    "batch_size": 100
+  }
+}

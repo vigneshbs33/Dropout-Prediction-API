@@ -1,0 +1,628 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduGuard AI - Student Dropout Predictor</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Courier New', monospace;
+        }
+        
+        body { 
+            background: #FF6B6B; 
+            padding: 20px; 
+            min-height: 100vh;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 30px; 
+            border: 4px solid #000;
+            border-radius: 0;
+            box-shadow: 8px 8px 0 #000;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #000;
+            padding-bottom: 20px;
+        }
+        
+        h1 { 
+            color: #000; 
+            font-size: 2.5em;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section, .results-section {
+            border: 3px solid #000;
+            padding: 25px;
+            background: #F8F9FA;
+        }
+        
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 900;
+            margin-bottom: 20px;
+            color: #000;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .form-group { 
+            margin-bottom: 15px; 
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: 700; 
+            color: #000;
+            font-size: 0.9em;
+        }
+        
+        input, select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #000; 
+            border-radius: 0;
+            font-size: 14px; 
+            background: white;
+            font-weight: 600;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            background: #FFF9C4;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        button { 
+            padding: 15px 25px; 
+            border: 3px solid #000;
+            border-radius: 0;
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            flex: 1;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0 #000;
+        }
+        
+        .btn-primary { 
+            background: #4ECDC4; 
+            color: #000; 
+        }
+        
+        .btn-secondary { 
+            background: #FFE66D; 
+            color: #000; 
+        }
+        
+        .btn-danger { 
+            background: #FF6B6B; 
+            color: #000; 
+        }
+        
+        .btn-success { 
+            background: #1A936F; 
+            color: white; 
+        }
+        
+        .risk-meter {
+            background: #000;
+            padding: 20px;
+            margin: 20px 0;
+            color: white;
+            text-align: center;
+        }
+        
+        .risk-score {
+            font-size: 4em;
+            font-weight: 900;
+            line-height: 1;
+        }
+        
+        .risk-category {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .risk-low { color: #4ECDC4; }
+        .risk-medium { color: #FFE66D; }
+        .risk-high { color: #FF9A76; }
+        .risk-critical { color: #FF6B6B; }
+        
+        .xai-section {
+            margin: 25px 0;
+            padding: 20px;
+            border: 2px solid #000;
+            background: white;
+        }
+        
+        .xai-title {
+            font-size: 1.3em;
+            font-weight: 900;
+            margin-bottom: 15px;
+            color: #000;
+        }
+        
+        .feature-impact {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: #F8F9FA;
+            border: 1px solid #000;
+        }
+        
+        .feature-bar {
+            height: 20px;
+            background: #4ECDC4;
+            margin: 0 15px;
+            position: relative;
+        }
+        
+        .feature-name {
+            min-width: 150px;
+            font-weight: 700;
+        }
+        
+        .feature-value {
+            min-width: 80px;
+            text-align: right;
+            font-weight: 600;
+        }
+        
+        .model-info {
+            background: #000;
+            color: white;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .intervention-card {
+            background: #FFE66D;
+            border: 2px solid #000;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .intervention-priority {
+            font-weight: 900;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            background: #000;
+            color: white;
+            display: none;
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>EduGuard AI</h1>
+            <div class="subtitle">Neural Dropout Risk Assessment with Explainable AI</div>
+        </div>
+        
+        <div class="grid-container">
+            <!-- Input Section -->
+            <div class="form-section">
+                <div class="section-title">STUDENT PROFILE</div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Student ID</label>
+                        <input type="text" id="student_id" value="STU_2024_001">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" id="department" value="Computer Science">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Scholarship</label>
+                        <select id="scholarship">
+                            <option value="Yes">Yes</option>
+                            <option value="No" selected>No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Parent Education</label>
+                        <input type="text" id="parental_education" value="Graduate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Extra Curricular</label>
+                        <select id="extra_curricular">
+                            <option value="Yes">Yes</option>
+                            <option value="No" selected>No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="age" value="20.5" min="16" max="30" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>CGPA (0-10)</label>
+                        <input type="number" id="cgpa" value="4.2" min="0" max="10" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Attendance Rate (%)</label>
+                        <input type="number" id="attendance_rate" value="68.5" min="0" max="100" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Family Income</label>
+                        <input type="number" id="family_income" value="25000" min="0" step="1000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Past Failures</label>
+                        <input type="number" id="past_failures" value="3" min="0" max="10">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Study Hours/Week</label>
+                        <input type="number" id="study_hours_per_week" value="8.5" min="0" max="100" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Assignments Submitted (%)</label>
+                        <input type="number" id="assignments_submitted" value="65.0" min="0" max="100" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Projects Completed</label>
+                        <input type="number" id="projects_completed" value="2" min="0" max="50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Total Activities</label>
+                        <input type="number" id="total_activities" value="1" min="0" max="20">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Sports Participation</label>
+                        <select id="sports_participation">
+                            <option value="Yes">Yes</option>
+                            <option value="No" selected>No</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-danger" onclick="clearForm()">Clear</button>
+                    <button class="btn-primary" onclick="makePrediction()">ANALYZE DROPOUT RISK</button>
+                    </div>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="results-section">
+                <div class="section-title">AI ANALYSIS RESULTS</div>
+                
+                <div id="loading" class="loading">
+                    <div class="pulse">
+                        <h3>NEURAL NETWORK PROCESSING</h3>
+                        <p>Analyzing 15+ features across multiple ensemble models...</p>
+                    </div>
+                </div>
+                
+                <div id="results">
+                    <!-- Risk Meter -->
+                    <div class="risk-meter">
+                        <div class="risk-score" id="riskScore">--</div>
+                        <div class="risk-category" id="riskCategory">ANALYZING...</div>
+                        <div id="riskProbability">Dropout Probability: --%</div>
+                    </div>
+                    
+                    <!-- XAI: Model Information -->
+                    <div class="xai-section">
+                        <div class="xai-title">MODEL EXPLANATION</div>
+                        <div class="model-info" id="modelInfo">
+                            <strong>Loading model information...</strong>
+                        </div>
+                    </div>
+                    
+                    <!-- XAI: Feature Importance -->
+                    <div class="xai-section">
+                        <div class="xai-title">FEATURE IMPACT ANALYSIS</div>
+                        <div id="featureImpacts">
+                            <!-- Feature impacts will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- XAI: Decision Logic -->
+                    <div class="xai-section">
+                        <div class="xai-title">DECISION LOGIC EXPLANATION</div>
+                        <div id="decisionLogic">
+                            <!-- Decision logic will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Interventions -->
+                    <div class="xai-section">
+                        <div class="xai-title">RECOMMENDED INTERVENTIONS</div>
+                        <div id="interventions">
+                            <!-- Interventions will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test data functions
+        function fillHighRisk() {
+            document.getElementById('student_id').value = 'HIGH_RISK_2024';
+            document.getElementById('gender').value = 'Male';
+            document.getElementById('department').value = 'Engineering';
+            document.getElementById('scholarship').value = 'No';
+            document.getElementById('parental_education').value = 'High School';
+            document.getElementById('extra_curricular').value = 'No';
+            document.getElementById('age').value = '19.5';
+            document.getElementById('cgpa').value = '3.8';
+            document.getElementById('attendance_rate').value = '55.0';
+            document.getElementById('family_income').value = '20000';
+            document.getElementById('past_failures').value = '4';
+            document.getElementById('study_hours_per_week').value = '5.0';
+            document.getElementById('assignments_submitted').value = '45.0';
+            document.getElementById('projects_completed').value = '1';
+            document.getElementById('total_activities').value = '0';
+            document.getElementById('sports_participation').value = 'No';
+        }
+        
+        function fillLowRisk() {
+            document.getElementById('student_id').value = 'LOW_RISK_2024';
+            document.getElementById('gender').value = 'Female';
+            document.getElementById('department').value = 'Computer Science';
+            document.getElementById('scholarship').value = 'Yes';
+            document.getElementById('parental_education').value = 'Graduate';
+            document.getElementById('extra_curricular').value = 'Yes';
+            document.getElementById('age').value = '21.0';
+            document.getElementById('cgpa').value = '8.5';
+            document.getElementById('attendance_rate').value = '92.0';
+            document.getElementById('family_income').value = '60000';
+            document.getElementById('past_failures').value = '0';
+            document.getElementById('study_hours_per_week').value = '25.0';
+            document.getElementById('assignments_submitted').value = '95.0';
+            document.getElementById('projects_completed').value = '8';
+            document.getElementById('total_activities').value = '5';
+            document.getElementById('sports_participation').value = 'Yes';
+        }
+        
+        function clearForm() {
+            document.querySelectorAll('input, select').forEach(element => {
+                if (element.type !== 'button') {
+                    element.value = '';
+                }
+            });
+        }
+        
+        // Enhanced prediction with Flask API
+        async function makePrediction() {
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            // Collect form data
+            const studentData = {
+                student_id: document.getElementById('student_id').value,
+                gender: document.getElementById('gender').value.toUpperCase(),
+                department: document.getElementById('department').value.toUpperCase(),
+                scholarship: document.getElementById('scholarship').value === 'Yes' ? 1 : 0,
+                parental_education: document.getElementById('parental_education').value.toUpperCase(),
+                extra_curricular: document.getElementById('extra_curricular').value === 'Yes' ? 1 : 0,
+                age: parseFloat(document.getElementById('age').value),
+                cgpa: parseFloat(document.getElementById('cgpa').value),
+                attendance_rate: parseFloat(document.getElementById('attendance_rate').value),
+                family_income: parseFloat(document.getElementById('family_income').value),
+                past_failures: parseInt(document.getElementById('past_failures').value),
+                study_hours_per_week: parseFloat(document.getElementById('study_hours_per_week').value),
+                assignments_submitted: parseFloat(document.getElementById('assignments_submitted').value),
+                projects_completed: parseInt(document.getElementById('projects_completed').value),
+                total_activities: parseInt(document.getElementById('total_activities').value),
+                sports_participation: document.getElementById('sports_participation').value === 'Yes' ? 1 : 0
+            };
+            
+            try {
+                // Call real Flask API
+                const response = await fetch('http://192.168.65.28:5000/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(studentData)
+                });
+                
+                const result = await response.json();
+                
+                // Convert Flask API response to display format
+                const displayResult = {
+                    risk_score: result.risk_assessment.risk_score,
+                    dropout_probability: result.prediction.dropout_probability,
+                    risk_category: result.risk_assessment.risk_category,
+                    feature_impacts: result.risk_factors.map(f => ({
+                        name: f.feature_name.replace(/_/g, ' ').toUpperCase(),
+                        value: f.feature_value,
+                        impact: f.impact_score,
+                        impact_score: f.impact_score,
+                        threshold: f.threshold,
+                        description: f.description
+                    })),
+                    decision_logic: [
+                        `Model: ${result.prediction.model_used}`,
+                        `Confidence: ${(result.risk_assessment.confidence_score * 100).toFixed(1)}%`,
+                        `The model analyzed ${result.metadata.feature_count} features using ensemble learning.`,
+                        `Prediction: ${result.prediction.dropout_prediction_label}`,
+                        ...result.risk_factors.slice(0, 3).map(f => 
+                            `• ${f.feature_name.replace(/_/g, ' ')}: ${f.feature_value.toFixed(2)} (Status: ${f.status})`
+                        )
+                    ],
+                    interventions: result.recommended_interventions.map(i => ({
+                        priority: i.priority.toUpperCase(),
+                        action: i.action,
+                        reasoning: i.type.replace(/_/g, ' '),
+                        timeline: i.priority === 'critical' ? 'Immediately' : 
+                                  i.priority === 'high' ? 'Within 1 week' : 'Within 2 weeks'
+                    }))
+                };
+                
+                displayResults(displayResult);
+                
+                // Update model info
+                document.getElementById('modelInfo').innerHTML = `
+                    <strong>Model:</strong> ${result.prediction?.model_used || 'LogisticRegression'}<br>
+                    <strong>Algorithm:</strong> Ensemble Learning with Multiple Base Models<br>
+                    <strong>Training Data:</strong> 20,000 students, 33 features<br>
+                    <strong>Confidence:</strong> ${(result.risk_assessment?.confidence_score * 100 || 85).toFixed(1)}%<br>
+                    <strong>Logic:</strong> Combines predictions from Random Forest, Gradient Boosting, Logistic Regression, SVM
+                `;
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('results').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Prediction error: ' + error.message + '\n\nMake sure Flask API is running at http://localhost:5000');
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        function displayResults(result) {
+            // Update risk meter
+            document.getElementById('riskScore').textContent = result.risk_score;
+            document.getElementById('riskScore').className = `risk-score risk-${result.risk_category.toLowerCase()}`;
+            document.getElementById('riskCategory').textContent = result.risk_category + " RISK";
+            document.getElementById('riskCategory').className = `risk-category risk-${result.risk_category.toLowerCase()}`;
+            document.getElementById('riskProbability').textContent = `Dropout Probability: ${(result.dropout_probability * 100).toFixed(1)}%`;
+            
+            // Display feature impacts
+            const featureContainer = document.getElementById('featureImpacts');
+            featureContainer.innerHTML = '';
+            
+            result.feature_impacts.forEach(feature => {
+                const impact = feature.impact || feature.impact_score || 0;
+                if (impact > 0) {
+                    const featureHTML = `
+                        <div class="feature-impact">
+                            <div class="feature-name">${feature.name}</div>
+                            <div class="feature-bar" style="width: ${Math.min(impact * 3, 300)}px; background: ${getImpactColor(impact)}"></div>
+                            <div class="feature-value">${impact.toFixed(1)}</div>
+                            <div style="margin-left: 10px; font-size: 0.9em;">
+                                Value: ${feature.value} | Threshold: ${feature.threshold}
+                            </div>
+                        </div>
+                    `;
+                    featureContainer.innerHTML += featureHTML;
+                }
+            });
+            
+            // Display decision logic
+            const logicContainer = document.getElementById('decisionLogic');
+            logicContainer.innerHTML = result.decision_logic.map(line => `<p>${line}</p>`).join('');
+            
+            // Display interventions
+            const interventionContainer = document.getElementById('interventions');
+            interventionContainer.innerHTML = '';
+            
+            result.interventions.forEach(intervention => {
+                const interventionHTML = `
+                    <div class="intervention-card">
+                        <div class="intervention-priority">${intervention.priority}</div>
+                        <div><strong>Action:</strong> ${intervention.action}</div>
+                        <div><strong>Reasoning:</strong> ${intervention.reasoning}</div>
+                        <div><strong>Timeline:</strong> ${intervention.timeline}</div>
+                    </div>
+                `;
+                interventionContainer.innerHTML += interventionHTML;
+            });
+        }
+        
+        function getImpactColor(impact) {
+            if (impact > 20) return '#FF6B6B';
+            if (impact > 10) return '#FF9A76';
+            if (impact > 5) return '#FFE66D';
+            return '#4ECDC4';
+        }
+        
+        // Initialize with high-risk data
+        fillHighRisk();
+    </script>
+</body>
+</html>

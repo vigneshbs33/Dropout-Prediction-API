@@ -1,0 +1,13 @@
+{
+  "best_model": "LogisticRegression",
+  "best_roc_auc": 0.7320488584154553,
+  "training_date": "2025-10-27T14:43:21.118637",
+  "feature_count": 33,
+  "models_trained": [
+    "RandomForest",
+    "GradientBoosting",
+    "LogisticRegression",
+    "SVM",
+    "Ensemble"
+  ]
+}

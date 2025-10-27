@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+env/
+venv/
+ENV/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+coverage.xml
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# Build / Dist
+build/
+dist/
+*.egg-info/
+
+# Node/Frontend (if any future React work)
+node_modules/
+.parcel-cache/
+.next/
+out/
+*.map
+
+# Models and large artifacts (kept, but you can ignore if needed)
+# Uncomment to ignore models if you don’t want to push them
+# models/
+
+# Data files (kept for this project). If you want to exclude, uncomment below
+# data/*.csv
+
+
